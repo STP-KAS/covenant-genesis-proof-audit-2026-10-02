@@ -27,7 +27,7 @@ Publishing the package is not written as a consensus requirement. The conclusion
 
 KCC-23 is left as Draft kaspanet/kccs#26. It is not called a standard and not called finalized.
 
-The DOTK deed note is a byte find: the published deed template hash occurs in the gap script at offset 5604. That is not a claim that the deed source was audited or that `argentc` accepted the manifest.
+The DOTK deed note is a byte find: the published deed template hash occurs in the gap script at offsets 5604 and 5851. That is not a claim that the deed source was audited or that `argentc` accepted the manifest.
 
 No finding was deleted.
 
@@ -40,3 +40,4 @@ The bot-side review is [covenant-genesis-proof-audit-2026-10-02-review](https://
 - F7 still a nit. Rule 2 is named as met on the Sil and Argent layers, and absent from a consensus-layer package on purpose.
 - The opening line now says this note is public. The vector log no longer prints a Windows profile path.
 - Blockers stay 0. The covenant-id claim was not changed. KCC-23 stays Draft. Publishing the package stays voluntary.
+- The deed template hash occurs twice in the gap bytecode, at 5604 and 5851. The first write-up named only 5604.

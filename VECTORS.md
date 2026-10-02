@@ -99,7 +99,7 @@ Further byte checks on that file, still local, still not a node:
 - redeem script length 6342, equal to `gapAbi.contracts.DotkGap.compiled.bytecode`
 - state span offset 1 length 66, equal to the binding's `state`
 - script public key equals `aa 20 || BLAKE2b-256(redeem script) || 87` using unkeyed BLAKE2b
-- deed template hash `238a8d0a5af1ea136d50dd49973487929b8e713a84f1bd1650e97776b9a3f5a0` occurs in the gap script at offset 5604
+- deed template hash `238a8d0a5af1ea136d50dd49973487929b8e713a84f1bd1650e97776b9a3f5a0` occurs in the gap script at offsets 5604 and 5851
 - deed bytecode length 3220, not equal to the redeem script
 - published `gapTemplateHash` equals the gap ABI `template_hash` bytes
 
