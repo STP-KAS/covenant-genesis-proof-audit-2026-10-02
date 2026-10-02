@@ -1,6 +1,6 @@
 # Covenant genesis proof audit, 2 Oct 2026
 
-Private desk note for stp (STP-KAS). No public review, no tags, no release.
+Public desk note for stp (STP-KAS). Git tag `2026-10-02`. No GitHub release.
 
 ## What
 
@@ -15,6 +15,8 @@ Sutton asked that every stateful covenant on Kaspa eventually publish a genesis 
 ## How
 
 The sources were read in this pass, then `argentc` at that commit was built and the branch fixtures were run. The KIP-20 byte layout was also recomputed with Python `hashlib.blake2b` against the KCC-23 conformance vector and the DOTK mainnet binding. Details are in `AUDIT.md`, `VECTORS.md`, `COVERAGE.md`, and `INCONSISTENCIES.md`.
+
+A bot-side review of `a97842da` is public at [covenant-genesis-proof-audit-2026-10-02-review](https://github.com/STP-KAS/covenant-genesis-proof-audit-2026-10-02-review). This copy accepts that review on three points: F2 is wider than the first write-up, this note is public, and the vector log no longer contains a local Windows profile path. The covenant-id claim is unchanged. No blockers were added.
 
 ## Conclusion
 

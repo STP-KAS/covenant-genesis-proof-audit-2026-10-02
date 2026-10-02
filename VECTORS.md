@@ -1,6 +1,6 @@
 # Vectors
 
-Desk: Windows, rustc 1.97.1, cargo 1.97.1. Clone: `C:\Users\Remco\Documents\kaspa\argent-genesis-proof`, branch `genesis-proof-tooling`, HEAD `9592dd996d2503eb166335d6da92548de193877f`. No mainnet transaction was built or sent. No node was restarted.
+Desk: Windows, rustc 1.97.1, cargo 1.97.1. Clone: a local checkout of argent-lang/argent, branch `genesis-proof-tooling`, HEAD `9592dd996d2503eb166335d6da92548de193877f`. No mainnet transaction was built or sent. No node was restarted.
 
 ## V1 — argent-genesis unit tests
 
@@ -36,13 +36,15 @@ Exit 0. This is not the author's "543 tests, doctests, fmt, clippy, and regenera
 Command:
 
 ```text
-cargo run --offline --quiet -- genesis compose tests/fixtures/emit/capsule_route_context/app.ag --bootstrap tests/fixtures/genesis_cli/expanded.json --out C:\Users\Remco\AppData\Local\Temp\covenant-audit\asset-genesis-proof.json
+cargo run --offline --quiet -- genesis compose tests/fixtures/emit/capsule_route_context/app.ag --bootstrap tests/fixtures/genesis_cli/expanded.json --out asset-genesis-proof.json
 ```
+
+The run wrote `asset-genesis-proof.json` outside this repo. That file is not committed here.
 
 Stdout:
 
 ```text
-wrote C:\Users\Remco\AppData\Local\Temp\covenant-audit\asset-genesis-proof.json
+wrote asset-genesis-proof.json
 covenant ID: 656c9d1c4d30b77b2418ed4ad1421315eef55fcf852393bc09183b95983a9c48
 ```
 

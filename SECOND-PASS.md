@@ -30,3 +30,13 @@ KCC-23 is left as Draft kaspanet/kccs#26. It is not called a standard and not ca
 The DOTK deed note is a byte find: the published deed template hash occurs in the gap script at offset 5604. That is not a claim that the deed source was audited or that `argentc` accepted the manifest.
 
 No finding was deleted.
+
+## After the bot review
+
+The bot-side review is [covenant-genesis-proof-audit-2026-10-02-review](https://github.com/STP-KAS/covenant-genesis-proof-audit-2026-10-02-review) at `8a2cea5a`. It reran the tests and the hashes and matched. This desk agrees, and the text above was updated.
+
+- F2 stays a should-fix and is wider. `Artifact` has no `deny_unknown_fields`. Planting `"audit_status": "verified"` on `proof.value.primary` still exits 0 under `genesis verify --require-argent --source`. The six-type fix is not enough. Silverscript ABI types were not probed.
+- F6 still holds. The lead citation now says `CovenantsContext` is the consensus recompute and `populate_genesis_covenants` is the builder helper.
+- F7 still a nit. Rule 2 is named as met on the Sil and Argent layers, and absent from a consensus-layer package on purpose.
+- The opening line now says this note is public. The vector log no longer prints a Windows profile path.
+- Blockers stay 0. The covenant-id claim was not changed. KCC-23 stays Draft. Publishing the package stays voluntary.

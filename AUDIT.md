@@ -21,17 +21,17 @@ The consensus id this pull computes is the node function, and that function's by
 - **Alternative:** leave the code as it is. The docs already say the proof calls the consensus function.
 - **Sources:** `preimage.rs` in the clone; KIP-20 section 3; the two covenant_id.rs blobs; `hashers.rs`; `hashing/mod.rs`.
 
-## F2 — Inner proof objects drop unknown JSON fields
+## F2 — Unknown JSON fields are dropped in more places than the proof structs
 
 - **ID:** F2
-- **What:** `GenesisProofPackage`, `GenesisProofLayer`, `ArgentGenesisPackage`, and both bootstrap types set `deny_unknown_fields`. `ConsensusGenesisProof`, `IndexedGenesisOutput`, `SilGenesisProof`, `SilGenesisOutput`, `ArgentGenesisProof`, and `ArgentGenesisOutput` do not.
-- **Why it matters:** Serde ignores unknown fields unless that attribute is set. A package can carry `"audited": true` or a source URL inside an output. A typed verifier drops it. A person or an explorer reading the raw file can treat it as part of the check.
-- **How you checked:** Read the derives in `preimage.rs`, `sil.rs`, `ag.rs`, and `package.rs`. `package/tests.rs` rejects an extra field on the envelope and on `proof`, and does not plant an extra field on an output.
+- **What:** `GenesisProofPackage`, `GenesisProofLayer`, `ArgentGenesisPackage`, and both bootstrap types set `deny_unknown_fields`. `ConsensusGenesisProof`, `IndexedGenesisOutput`, `SilGenesisProof`, `SilGenesisOutput`, `ArgentGenesisProof`, and `ArgentGenesisOutput` do not. `argent_artifact::Artifact` does not either. A search of `crates/argent-artifact` at this head finds no `deny_unknown_fields` at all. Silverscript ABI types inside a Sil package were not probed.
+- **Why it matters:** Serde ignores unknown fields unless that attribute is set. A package can carry `"audited": true` on an output, or `"audit_status": "verified"` inside the embedded artifact. A typed verifier drops the field. A person or an explorer reading the raw file can treat it as part of the check. The `--source` path is the sharp case, because its stdout says the source correspondence matches.
+- **How you checked:** Read the derives in `preimage.rs`, `sil.rs`, `ag.rs`, `package.rs`, and `crates/argent-artifact/src/lib.rs`. `package/tests.rs` rejects an extra field on the envelope and on `proof`, and does not plant an extra field on an output or inside an artifact. After the fixture compose, this desk wrote `"audit_status": "verified"` onto `proof.value.primary` and ran `argentc genesis verify` with `--require-argent` and `--source`. Exit 0. Stdout included `source correspondence matches the primary app and dependency artifact IDs`. The bot-side review ran the same shape of probe and recorded exit 0 in its `logs/P2-cli-annotated-package.log`.
 - **Verdict:** should-fix
-- **Inconsistency:** Bootstraps reject a smuggled `claimed_covenant_id`. The proof objects that actually travel to a verifier do not reject a smuggled annotation.
-- **Proposed solution:** set `deny_unknown_fields` on those six types, and add one JSON test that an extra output field fails `from_json`.
-- **Alternative:** document that only the typed parse is authoritative and that raw JSON annotations are not checked. Weaker, because the file is what a deployer will circulate.
-- **Sources:** the structs named above; `package/tests.rs` test `malformed_packages_and_unrecognized_layers_are_rejected`.
+- **Inconsistency:** Bootstraps reject a smuggled `claimed_covenant_id`. The proof objects, and the embedded artifact, do not reject a smuggled annotation. Setting `deny_unknown_fields` on the six proof structs would still leave the artifact annotation in place.
+- **Proposed solution:** Reject unknown fields on the six proof structs and through the `Artifact` tree, and add a JSON test for both an extra output field and an extra artifact field. Until that lands, an explorer should show `to_json` of the parsed package, not the publisher's raw bytes. The Silverscript ABI types still need their own pass.
+- **Alternative:** Document that only the typed parse is authoritative. Weaker, because `--source` already prints a line that reads like an endorsement while the raw file can say `verified`.
+- **Sources:** the structs named above; `crates/argent-artifact/src/lib.rs` `Artifact`; `package/tests.rs`; this desk's probe; [covenant-genesis-proof-audit-2026-10-02-review](https://github.com/STP-KAS/covenant-genesis-proof-audit-2026-10-02-review) `8a2cea5a`.
 
 ## F3 — followups.md still assigns the finished plan
 
@@ -72,9 +72,9 @@ The consensus id this pull computes is the node function, and that function's by
 ## F6 — Node order matches the proof's strict indices
 
 - **ID:** F6
-- **What:** The proof rejects `current <= previous`. `Transaction::populate_genesis_covenants` requires `is_sorted` and then rejects a repeated index via `seen_outs`. Script-engine genesis grouping pushes each output index once, in scan order, then calls the same `covenant_id`.
+- **What:** The proof rejects `current <= previous`. Consensus recomputation is `CovenantsContext` in `crypto/txscript/src/covenants.rs`: each genesis group collects output indices in scan order, then calls the same `covenant_id`, and returns `WrongGenesisCovenantId` on mismatch. `Transaction::populate_genesis_covenants` is the builder helper the unit test uses. It requires `is_sorted` and then rejects a repeated index via `seen_outs`. It is not the block validator.
 - **Why it matters:** A proof that demanded a different order than consensus would reject real genesis groups or accept impossible ones.
-- **How you checked:** `consensus/core/src/tx.rs` `populate_genesis_covenants` at `a41a333b`. `crypto/txscript/src/covenants.rs` recomputes `expected_id` per `(authorizing input, covenant id)` group and returns `WrongGenesisCovenantId` on mismatch. KIP-20 section 4.3 requires strictly increasing output indices.
+- **How you checked:** `covenants.rs` and `consensus/core/src/tx.rs` `populate_genesis_covenants` at `a41a333b`. KIP-20 section 4.3 requires strictly increasing output indices. The bot review names the validator call in `tx_validation_in_utxo_context.rs`. This desk did not reopen that call site. The two functions above are enough for the order conclusion.
 - **Verdict:** holds
 - **Inconsistency:** `is_sorted` allows equals. The following disjointness check rejects them. The sets of index lists that survive are the strictly increasing ones. The proof reports the failure one step earlier.
 - **Proposed solution:** none.
@@ -87,7 +87,7 @@ The consensus id this pull computes is the node function, and that function's by
 - **What:** Open issue [argent#57](https://github.com/argent-lang/argent/issues/57) (2 Sep 2026, 0 comments) asks for derivation-forward checks, a bound program, an explicit "what this does not prove", and no required launch transaction.
 - **Why it matters:** This is the only other genesis-proof issue in the repo. The pull does not mention it.
 - **How you checked:** The issue body. The pull's `verify` recomputes then compares. `--source` compares artifact ids from `computed_id_hex` (`argent/artifact/v1`, with `id`, `root`, and `modules` cleared). The CLI prints the layer it checked and whether source was checked. The package has no full transaction. The consensus layer does not name a template. The Sil layer carries ABI units and `check_consistency` on each ABI.
-- **Verdict:** nit that the issue is not linked. The four rules are otherwise met at the layer where they apply.
+- **Verdict:** nit that the issue is not linked. Rules 1, 3, and 4 are met. Rule 2, bind the program, is met on the Sil and Argent layers. A consensus-layer package has no template or artifact id, and plain `verify` accepts it. That is the lowest layer by design. The CLI prints that scope.
 - **Inconsistency:** The issue asks for the bounds "in the format". The bounds are in the guide, the pull body, and the CLI stdout. They are not a field in the JSON.
 - **Proposed solution:** Mention #57 in the pull body. Keep the bounds in the CLI output.
 - **Alternative:** Add an unhashed `limits` string to the envelope. Easy to drift from the code. Not worth a schema change.
@@ -165,7 +165,7 @@ With the DOTK manifest, an explorer can show that one mainnet genesis output rec
 1. Someone has to review the pull. Nobody is assigned.
 2. The default story has to stay "script and state at the selected layer", not "source verified". `--source` is the source check, and it compares artifact ids, not a second independent bytecode hash.
 3. `docs/followups.md` has to stop describing the finished layers as work still to do (F3).
-4. Inner JSON objects should reject unknown fields before explorers render raw packages (F2).
+4. Unknown JSON fields should be rejected on the proof structs and on the embedded artifact, or explorers should render the parsed package rather than the raw file (F2). A field planted on the artifact still passes `genesis verify --require-argent --source`.
 5. A project that wants this tool, DOTK included, has to publish this envelope or publish a stated adapter. The manifest is not that envelope (F9).
 
 ## What a deployer must not claim yet
