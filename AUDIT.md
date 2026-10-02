@@ -5,7 +5,7 @@ Head: [`9592dd996d2503eb166335d6da92548de193877f`](https://github.com/argent-lan
 Base parent on this branch: `b312deda6fe10f6493c8d49eb748e3f61860458a`
 Diff: 12 commits, 22 files, +3231 / −97. Not merged. `draft: false`.
 
-Blockers: 0. Should-fix: 3. Nits: 2.
+Blockers: 0. Should-fix: 2. Nits: 2.
 
 The consensus id this pull computes is the node function, and that function's byte layout matches KIP-20 section 3.2. The pull is reviewable as code. It is not yet the deployment process described in the post.
 
@@ -36,7 +36,7 @@ The consensus id this pull computes is the node function, and that function's by
 ## F3 — followups.md still assigns the finished plan
 
 - **ID:** F3
-- **What:** Commit `9592dd99` deleted the implementation-sequence section from `docs/genesis-proof-tooling.md` (102 lines). The same diff's `docs/followups.md` "Launch proofs" item still says "Implement the layered composition and verification plan" and includes the source dependency closure in that sentence.
+- **What:** Commit `9592dd99` deleted the implementation-sequence section from `docs/genesis-proof-tooling.md` (102 lines). That commit did not edit `docs/followups.md`. The pull diff against `b312ded` did. The "Launch proofs" item there still says "Implement the layered composition and verification plan" and includes the source dependency closure in that sentence.
 - **Why it matters:** A reviewer can think the three layers are still unimplemented, or that source collection already shipped. The guide says a later source package is separate, and the CLI says source correspondence was not checked unless `--source` is passed.
 - **How you checked:** `git show 9592dd99 -- docs/genesis-proof-tooling.md` and `git diff b312ded..HEAD -- docs/followups.md`. Read the current follow-up paragraph and the guide sections "Source verification and dependencies" and "Command-line tools".
 - **Verdict:** should-fix
