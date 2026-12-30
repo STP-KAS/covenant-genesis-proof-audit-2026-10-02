@@ -1,3 +1,7 @@
+> **Experimental only. Not a product.**
+>
+> Do not use wallet integrations on this GitHub. STP remains a clown. [DISCLAIMER.md](DISCLAIMER.md)
+
 # Covenant genesis proof audit, 2 Oct 2026
 
 Public desk note for stp (STP-KAS). Git tag `2026-10-02`. No GitHub release.
@@ -44,3 +48,12 @@ Blockers: 0. The single most important gap is that the post's goal is a link fro
 | 10 | Master-file drift | the open-pull paragraph holds; the "did not recompute" clause is now incomplete |
 
 PR head audited: `9592dd996d2503eb166335d6da92548de193877f`.
+
+---
+
+> **Standard disclaimer.** This GitHub, not the topic above.
+>
+> Intentions are good; thought process is questionable. STP remains delusional. Si vis pacem, para bellum.
+>
+> Intern at https://sixpack.wtf/  
+> X: https://x.com/StppStp · GitHub: https://github.com/STP-KAS
